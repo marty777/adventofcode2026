@@ -16,9 +16,9 @@ func Day1(lines []string) {
 	for i := range ints {
 		histogram.Insert(ints[i][0], histogram.Get(ints[i][0])+1)
 	}
-	// Sort the numbers in the list by frequency of occurence
-	sorted := slices.SortedFunc(maps.Keys(histogram.Dict), func(a, b int) int {
-		return cmp.Compare(histogram.Dict[a], histogram.Dict[b])
+	// Sort the numbers in the list by frequency of occurrence
+	sorted := slices.SortedFunc(maps.Keys(histogram.Map), func(a, b int) int {
+		return cmp.Compare(histogram.Map[a], histogram.Map[b])
 	})
 	num_keys := histogram.Len()
 	part1 := sorted[num_keys-1] * sorted[num_keys-2] * sorted[num_keys-3]

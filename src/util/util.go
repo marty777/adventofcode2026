@@ -16,25 +16,25 @@ import (
 
 // Generic map struct with a default value returned if the key is not present
 type DefaultDict[K comparable, V any] struct {
-	Dict       map[K]V
+	Map        map[K]V
 	DefaultVal V
 }
 
 // Construct a new DefaultDict with key type K, value type T and default
 // value defaultVal
 func NewDefaultDict[K comparable, V any](defaultVal V) DefaultDict[K, V] {
-	return DefaultDict[K, V]{Dict: make(map[K]V), DefaultVal: defaultVal}
+	return DefaultDict[K, V]{Map: make(map[K]V), DefaultVal: defaultVal}
 }
 
 // Insert or update a key,value pair in a DefaultDict
 func (dict DefaultDict[K, V]) Insert(key K, value V) {
-	dict.Dict[key] = value
+	dict.Map[key] = value
 }
 
 // Get a value from a DefaultDict corresponding to the key. If the key is
 // not present in the map, return the DefaultVal.
 func (dict DefaultDict[K, V]) Get(key K) V {
-	if val, ok := dict.Dict[key]; ok {
+	if val, ok := dict.Map[key]; ok {
 		return val
 	} else {
 		return dict.DefaultVal
@@ -43,17 +43,17 @@ func (dict DefaultDict[K, V]) Get(key K) V {
 
 // Return the number of keys in the DefaultDict
 func (dict DefaultDict[K, V]) Len() int {
-	return len(dict.Dict)
+	return len(dict.Map)
 }
 
 // Return the list of keys in the DefaultDict
 func (dict DefaultDict[K, V]) Keys() []K {
-	return slices.Collect(maps.Keys(dict.Dict))
+	return slices.Collect(maps.Keys(dict.Map))
 }
 
 // Returns true if the given key exists in the DefaultDict
 func (dict DefaultDict[K, V]) ContainsKey(key K) bool {
-	_, ok := dict.Dict[key]
+	_, ok := dict.Map[key]
 	return ok
 }
 
