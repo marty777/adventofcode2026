@@ -35,3 +35,7 @@ go.work.sum
 
 # Omit input files
 **/*.txt
+
+.py
+.json
+**/.DS_Store
