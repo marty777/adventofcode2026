@@ -47,10 +47,10 @@ func CenterString(str string, width int) string {
 func main() {
 	// List references to methods for implemented days
 	dayMethods := []DayMethod{
-		
+		days.Day1,
 	}
 	day := flag.Int("day", 1, fmt.Sprintf("Day solution to run in the range [1, %d]", len(dayMethods)))
-	input := flag.String("input", "", fmt.Sprintf("Input source file path. Defaults to %s", strings.ReplaceAll(DefaultInputPath, "%d", "DAY")))
+	input := flag.String("input", "", fmt.Sprintf("Input source file path. Defaults to %s", strings.ReplaceAll(DefaultInputPath, "%d", "#")))
 	flag.Parse()
 	if *day < 1 || *day > len(dayMethods) {
 		fmt.Printf("Day %d not available\n", *day)
