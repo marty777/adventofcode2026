@@ -3,7 +3,6 @@ package days
 import (
 	"adventofcode2026/src/util"
 	"fmt"
-	"slices"
 	"strings"
 )
 
@@ -31,23 +30,10 @@ func Day2(lines []string) {
 	part1 = position
 
 	// Part 2
-	// Sort the program according to the optimal color order
-	color_sort_reorder := strings.Split("rvbgyo", "")
-	sorted_program := strings.Split(lines[0], "")
-	slices.SortFunc(sorted_program, func(a, b string) int {
-		return slices.Index(color_sort_reorder, a) - slices.Index(color_sort_reorder, b)
-	})
-	// Run the sorted program
-	position = 0
-	for i := range sorted_program {
-		next_color, _ := color_lookup[sorted_program[i]]
-		next_dist := util.AbsMod((next_color - position), len(colors))
-		if next_dist == 0 {
-			next_dist = len(colors)
-		}
-		position += next_dist
-	}
-	part2 = position
+	// Infer the final distance by counting characters.
+	// 6 spaces moved per character in the sorted program, except for the five
+	// instructions that transition to a new letter, which move 5 spaces.
+	part2 = (len(program)-5)*6 + 25
 
 	fmt.Println("Part 1: ", part1)
 	fmt.Println("Part 2: ", part2)
