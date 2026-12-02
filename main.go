@@ -48,6 +48,7 @@ func main() {
 	// List references to methods for implemented days
 	dayMethods := []DayMethod{
 		days.Day1,
+		days.Day2,
 	}
 	day := flag.Int("day", 1, fmt.Sprintf("Day solution to run in the range [1, %d]", len(dayMethods)))
 	input := flag.String("input", "", fmt.Sprintf("Input source file path. Defaults to %s", strings.ReplaceAll(DefaultInputPath, "%d", "#")))
