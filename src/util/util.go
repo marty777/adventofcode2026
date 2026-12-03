@@ -158,6 +158,11 @@ func NewVec2(x int, y int) Vec2 {
 	return Vec2{X: x, Y: y}
 }
 
+// Vector length in manhattan distance
+func (v Vec2) Len() int {
+	return Abs(v.X) + Abs(v.Y)
+}
+
 // String representation of a Vec2
 func (v Vec2) String() string {
 	return fmt.Sprintf("(%d, %d)", v.X, v.Y)
@@ -174,9 +179,19 @@ func (v Vec2) Add(other Vec2) Vec2 {
 	return Vec2{X: v.X + other.X, Y: v.Y + other.Y}
 }
 
+// Return the difference of this Vec2 and other
+func (v Vec2) Sub(other Vec2) Vec2 {
+	return Vec2{X: v.X - other.X, Y: v.Y - other.Y}
+}
+
 // Return the multiple of this Vec2 and scalar
 func (v Vec2) Mul(scalar int) Vec2 {
 	return Vec2{X: v.X * scalar, Y: v.Y * scalar}
+}
+
+// Rotate the vector 90 degrees counter-clockwise
+func (v Vec2) Rot() Vec2 {
+	return Vec2{X: v.X*0 + v.Y*1, Y: v.X*-1 + v.Y*0}
 }
 
 // 3D integer vector struct
