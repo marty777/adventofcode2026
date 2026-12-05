@@ -1,43 +1,9 @@
 package days
 
 import (
-	"adventofcode2026/src/util"
 	"fmt"
 	"strings"
 )
-
-// Replace the ? characters in a sequence with one iteration over all possible
-// sequences of replacement colors
-func day4_replace(short_code []string, padding int, iterator int, colors *[]string) []string {
-	var result = make([]string, len(short_code))
-	digits := util.NumToDigits(iterator, len(*colors), padding)
-	var digit_index = 0
-	for i := range short_code {
-		if short_code[i] == "?" {
-			result[i] = (*colors)[digits[digit_index]]
-			digit_index += 1
-		} else {
-			result[i] = short_code[i]
-		}
-	}
-	return result
-}
-
-// Test if the given repeating sequence is compatible an original sequence
-func day4_repeat(sequence *[]string, original_sequence *[]string) bool {
-	var matches = true
-	for i := range *original_sequence {
-		if (*original_sequence)[i] == "?" {
-			continue
-		} else {
-			if (*original_sequence)[i] != (*sequence)[i%len(*sequence)] {
-				matches = false
-				break
-			}
-		}
-	}
-	return matches
-}
 
 // Returns the minimum sequence length that can produce the given barcode
 // by searching for the minimum length that produces no contradictions between
