@@ -33,10 +33,8 @@ func day5_combinations_with_replacement(n int, elements []int) [][]int {
 // Evaluate and return the resulting value from the given value the button
 // press indicated by button_index
 func day5_button(buttons *[]string, button_ints *[][]int, button_index int, val int) int {
-
 	if strings.Contains((*buttons)[button_index], "*") {
 		return val * (*button_ints)[button_index][0]
-
 	} else if strings.Contains((*buttons)[button_index], "/") {
 		return val / (*button_ints)[button_index][0]
 	} else if strings.Contains((*buttons)[button_index], "->") {
@@ -99,7 +97,7 @@ func Day5(lines []string) {
 
 	// Part 2
 	// Flood fill the space of distinct integers produced from possible
-	// combinations of button presses, terminating repeated branches
+	// combinations of button presses, terminating previously seen branches
 	val_set2 := util.NewSet[int]()
 	frontier := make([]int, 0)
 	frontier_next := make([]int, 0)
@@ -107,9 +105,9 @@ func Day5(lines []string) {
 	for len(frontier_next) > 0 {
 		frontier = frontier_next
 		frontier_next = make([]int, 0)
-		for len(frontier) > 0 {
-			val := frontier[len(frontier)-1]
-			frontier = frontier[:len(frontier)-1]
+		for i := range frontier {
+			val := frontier[i]
+			// Do not follow previously seen branches
 			if val_set2.Contains(val) {
 				continue
 			}
@@ -117,7 +115,7 @@ func Day5(lines []string) {
 			val_set2.Add(val)
 			for i := range buttons {
 				next_val := day5_button(&buttons, &button_ints, i, val)
-				// Do not follow or record vals with more than 4 digits
+				// Do not follow branches with more than 4 digits
 				digits := util.NumToDigits(next_val, 10, 0)
 				if len(digits) > 4 {
 					continue
