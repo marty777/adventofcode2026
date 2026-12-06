@@ -194,6 +194,11 @@ func (v Vec2) Rot() Vec2 {
 	return Vec2{X: v.X*0 + v.Y*1, Y: v.X*-1 + v.Y*0}
 }
 
+// Reflect the vector across the Y axis
+func (v Vec2) Reflect() Vec2 {
+	return Vec2{X: v.X, Y: -v.Y}
+}
+
 // 3D integer vector struct
 type Vec3 struct {
 	X int
