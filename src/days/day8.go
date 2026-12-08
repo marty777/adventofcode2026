@@ -7,15 +7,14 @@ import (
 	"strings"
 )
 
-// Given a sum of integers 1..x, compute x
-func day8_inverse_triangular_num(sum uint64) uint64 {
-	// sum = (x * (x+1))/2
-	// x^2 + x - 2*sum = 0
+// Given a integer, compute the least x such that the sum of positive integers
+// 1..x exceeds it.
+func day8_inverse_triangular_num(i uint64) uint64 {
+	// i = (x * (x+1))/2
+	// x^2 + x - 2*i = 0
 	// By the quadratic formula, ignoring the negative result:
-	// x = (-1 + sqrt(1 + 8*sum))/2
-	// I had trouble getting an integer square root function to work,
-	// but this rounded floating point version produces the right results
-	return uint64(math.Ceil((-1.0 + math.Sqrt(1.0+8*float64(sum))) / 2.0))
+	// x = (-1 + sqrt(1 + 8*i))/2
+	return uint64(math.Ceil((-1.0 + math.Sqrt(1.0+8*float64(i))) / 2.0))
 }
 
 // Compute the sum of positive integers 1..x
