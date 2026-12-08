@@ -184,6 +184,11 @@ func (v Vec2) Sub(other Vec2) Vec2 {
 	return Vec2{X: v.X - other.X, Y: v.Y - other.Y}
 }
 
+// Return the negative of this Vec2
+func (v Vec2) Neg() Vec2 {
+	return Vec2{X: -v.X, Y: -v.Y}
+}
+
 // Return the multiple of this Vec2 and scalar
 func (v Vec2) Mul(scalar int) Vec2 {
 	return Vec2{X: v.X * scalar, Y: v.Y * scalar}
