@@ -55,6 +55,7 @@ func main() {
 		days.Day6,
 		days.Day7,
 		days.Day8,
+		days.Day9,
 	}
 	day := flag.Int("day", 1, fmt.Sprintf("Day solution to run in the range [1, %d]", len(dayMethods)))
 	input := flag.String("input", "", fmt.Sprintf("Input source file path. Defaults to %s", strings.ReplaceAll(DefaultInputPath, "%d", "#")))
