@@ -310,7 +310,6 @@ func day9_score_grid(grid util.DefaultDict[util.Vec2, int]) int {
 	return cost_sum
 }
 
-// The password will be entirely within the 14142137th extension of the seed
 func Day9(lines []string) {
 	var part1 int
 	var part2 int
