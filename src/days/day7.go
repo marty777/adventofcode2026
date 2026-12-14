@@ -130,13 +130,11 @@ func day7_recurse(node string, rules *[]day7Rule, rule_lookup *map[string][]int,
 	if !contains {
 		return util.NewVec2(0, 0), false
 	}
-	// fmt.Println("\tRecurse", node)
 	for i := range node_rules {
 		if (*seen).Contains(node_rules[i]) {
 			continue
 		}
 		(*seen).Add(node_rules[i])
-		// fmt.Println("\t\t", i, node_rules, (*rules)[node_rules[i]])
 
 		rule := (*rules)[node_rules[i]]
 		switch rule.RuleType {
@@ -158,7 +156,8 @@ func day7_recurse(node string, rules *[]day7Rule, rule_lookup *map[string][]int,
 				}
 			}
 		case day7Between:
-			if node == rule.Node0 {
+			switch node {
+			case rule.Node0:
 				node1_pos, ok1 := day7_recurse(rule.Node1, rules, rule_lookup, positions, seen)
 				node2_pos, ok2 := day7_recurse(rule.Node2, rules, rule_lookup, positions, seen)
 				if ok1 && ok2 {
@@ -166,7 +165,7 @@ func day7_recurse(node string, rules *[]day7Rule, rule_lookup *map[string][]int,
 					(*positions)[node] = node1_pos.Add(util.NewVec2(diff.X/2, diff.Y/2))
 					return (*positions)[node], true
 				}
-			} else if node == rule.Node1 {
+			case rule.Node1:
 				node0_pos, ok0 := day7_recurse(rule.Node0, rules, rule_lookup, positions, seen)
 				node2_pos, ok2 := day7_recurse(rule.Node2, rules, rule_lookup, positions, seen)
 				if ok0 && ok2 {
@@ -174,7 +173,7 @@ func day7_recurse(node string, rules *[]day7Rule, rule_lookup *map[string][]int,
 					(*positions)[node] = node2_pos.Sub(diff).Sub(diff)
 					return (*positions)[node], true
 				}
-			} else if node == rule.Node2 {
+			case rule.Node2:
 				node0_pos, ok0 := day7_recurse(rule.Node0, rules, rule_lookup, positions, seen)
 				node1_pos, ok1 := day7_recurse(rule.Node1, rules, rule_lookup, positions, seen)
 				if ok0 && ok1 {
@@ -189,16 +188,62 @@ func day7_recurse(node string, rules *[]day7Rule, rule_lookup *map[string][]int,
 }
 
 func Day7(lines []string) {
-	var part1 = ""
+
+	// load the instructions
 	rules := make([]day7Rule, 0)
 	rule_lookup := make(map[string][]int)
 	for i := range lines {
 		day7_rule(lines[i], &rules, &rule_lookup, nil)
 	}
+
+	// Part 1 - infer "SHOVEL" by recursive expansion of instructions
 	positions := make(map[string]util.Vec2)
 	seen := util.NewSet[int]()
 	part1_pos, _ := day7_recurse("SHOVEL", &rules, &rule_lookup, &positions, &seen)
-	part1 = fmt.Sprintf("%d,%d", part1_pos.X, part1_pos.Y)
-
+	part1 := fmt.Sprintf("%d,%d", part1_pos.X, part1_pos.Y)
 	fmt.Println("Part 1: ", part1)
+
+	// Part 2 - infer "X" by solving as part of system of linear equations
+	variables := make([]string, 0)
+	variable_lookup := make(map[string]int)
+	for v := range rule_lookup {
+		variable_lookup[v] = len(variables)
+		variables = append(variables, v)
+	}
+	// Augmented matrix of equations for each instruction, with x and y entered
+	// in the final two columns
+	matrix := util.NewSparseMatrix(0, len(variables)+2)
+	x_col := matrix.Dim.X - 2
+	y_col := matrix.Dim.X - 1
+	for i := range rules {
+		rule := rules[i]
+		row := make([]float64, matrix.Dim.X)
+		switch rule.RuleType {
+		case day7At:
+			// v0 = (x,y)
+			row[variable_lookup[rule.Node0]] = 1
+			row[x_col] = float64(rule.Coord.X)
+			row[y_col] = float64(rule.Coord.Y)
+		case day7From:
+			// v0 - v1 = (x,y)
+			row[variable_lookup[rule.Node0]] = 1
+			row[variable_lookup[rule.Node1]] = -1
+			row[x_col] = float64(rule.Coord.X)
+			row[y_col] = float64(rule.Coord.Y)
+		case day7Between:
+			// v0 = (v2-v1)/2 + v1
+			// -> 2v0 - v1 - v2 = (0,0)
+			row[variable_lookup[rule.Node0]] = 2
+			row[variable_lookup[rule.Node1]] = -1
+			row[variable_lookup[rule.Node2]] = -1
+		}
+		matrix.PushRow(row)
+	}
+	part2_result, err := matrix.TrySolve(2, variable_lookup["X"])
+	if err != nil {
+		fmt.Println(err)
+		return
+	}
+	part2 := fmt.Sprintf("%d,%d", int(part2_result[0]), int(part2_result[1]))
+	fmt.Println("Part 2: ", part2)
 }
