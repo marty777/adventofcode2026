@@ -2,28 +2,82 @@ package util
 
 import (
 	"fmt"
-	"reflect"
 	"strings"
-
-	"golang.org/x/exp/constraints"
 )
 
-type Number interface {
-	constraints.Integer | constraints.Float
-}
-
-type SparseMatrix[T Number] struct {
-	Values DefaultDict[Vec2, T]
+type SparseMatrix struct {
+	Values DefaultDict[Vec2, float64]
 	Dim    Vec2
 }
 
-func NewSparseMatrix[T Number](rows int, columns int, zeroVal T) SparseMatrix[T] {
-	return SparseMatrix[T]{Values: NewDefaultDict[Vec2](zeroVal), Dim: NewVec2(columns, rows)}
+func NewSparseMatrix(rows int, columns int) SparseMatrix {
+	return SparseMatrix{Values: NewDefaultDict[Vec2](float64(0)), Dim: NewVec2(columns, rows)}
+}
+
+// Try a solution using Gaussian elimination and return the augmented entries in the row
+// where the given variable_col has been isolated if possible
+func (s *SparseMatrix) TrySolve(augmentedCols int, variable_col int) ([]float64, error) {
+	pivot_rows := make(map[int]int) // Map of leading columns in pivot rows to row index
+	var pos = NewVec2(0, 0)
+	// For each row, zero previously found columns that correspond to pivot rows, and add
+	// to the pivot rows by remaining leading column if any
+	for r := range s.Dim.Y {
+		pos.Y = r
+		for c := range s.Dim.X - augmentedCols {
+			pos.X = c
+			if s.Values.ContainsKey(pos) {
+				pivot_r, pivot := pivot_rows[c]
+				if pivot {
+					s.AddRowMul(r, pivot_r, -s.Values.Get(pos))
+				}
+			}
+		}
+		// if row is zeroed, continue
+		var non_zeroes = 0
+		var leading_col = -1
+		for c := range s.Dim.X - augmentedCols {
+			pos.X = c
+			if s.Values.ContainsKey(pos) {
+				if leading_col == -1 {
+					leading_col = c
+				}
+				non_zeroes += 1
+			}
+		}
+		if non_zeroes == 0 {
+			continue
+		}
+		// Scale the row
+		pos.X = leading_col
+		scalar := 1 / s.Values.Get(pos)
+		s.MulRow(r, scalar)
+		// Subtract the leading column from any pivot rows where it is non-zero
+		for _, pivot_r := range pivot_rows {
+			pos.Y = pivot_r
+			if s.Values.ContainsKey(pos) {
+				s.AddRowMul(pivot_r, r, -s.Values.Get(pos))
+			}
+		}
+		// Add this row to the pivots
+		pivot_rows[leading_col] = r
+	}
+
+	variable_pivot_row, is_pivot := pivot_rows[variable_col]
+	if !is_pivot {
+		return nil, fmt.Errorf("Unable to find solution for variable column %d", variable_col)
+	} else {
+		augmented_entries := make([]float64, augmentedCols)
+		for c := range augmentedCols {
+			val, _ := s.Get(variable_pivot_row, s.Dim.X-augmentedCols+c)
+			augmented_entries[c] = val
+		}
+		return augmented_entries, nil
+	}
 }
 
 // Convert the matrix to row reduced eschelon form in place using Gauss-Jordan
 // elimination if possible
-func (s *SparseMatrix[T]) RREF() error {
+func (s *SparseMatrix) RREF(augmentedCols int) error {
 	// Remove any empty rows
 	var pos = NewVec2(0, 0)
 	for r := 0; r < s.Dim.Y; r++ {
@@ -40,12 +94,12 @@ func (s *SparseMatrix[T]) RREF() error {
 			r -= 1
 		}
 	}
-	// If the non-augmented matrix is not square, it cannot be solved
-	if s.Dim.X != s.Dim.Y+1 {
+	// If the non-augmented matrix is not square
+	if s.Dim.X != s.Dim.Y+augmentedCols {
 		return fmt.Errorf("Non-augmented matrix is not square")
 	}
-	// If all equations have zeroes in non-augmented column, the system cannot be solved
-	for c := range s.Dim.Y {
+	// If all equations have zeroes in a non-augmented column
+	for c := range s.Dim.X - augmentedCols {
 		pos.X = c
 		var non_zeros = 0
 		for r := range s.Dim.Y {
@@ -95,7 +149,7 @@ func (s *SparseMatrix[T]) RREF() error {
 
 	// Reduced row eschelon form
 	for r := s.Dim.Y - 1; r >= 0; r-- {
-		for c := s.Dim.X - 2; c > r; c-- {
+		for c := s.Dim.X - augmentedCols - 1; c > r; c-- {
 			pos.X = c
 			pos.Y = r
 			if !s.Values.ContainsKey(pos) {
@@ -113,8 +167,8 @@ func (s *SparseMatrix[T]) RREF() error {
 		pos.X = r
 		pos.Y = r
 		val := s.Values.Get(pos)
-		if val != s.One() {
-			scalar := s.One() / val
+		if val != 1 {
+			scalar := 1 / val
 			s.MulRow(r, scalar)
 		}
 	}
@@ -122,7 +176,7 @@ func (s *SparseMatrix[T]) RREF() error {
 
 }
 
-func (s *SparseMatrix[T]) Get(r, c int) (T, bool) {
+func (s *SparseMatrix) Get(r, c int) (float64, bool) {
 	if r < 0 || r >= s.Dim.Y || c < 0 || c >= s.Dim.X {
 		return s.Values.DefaultVal, false
 	}
@@ -130,11 +184,11 @@ func (s *SparseMatrix[T]) Get(r, c int) (T, bool) {
 }
 
 // Returns a list of the values in the given row
-func (s *SparseMatrix[T]) GetRow(r int) ([]T, bool) {
+func (s *SparseMatrix) GetRow(r int) ([]float64, bool) {
 	if r < 0 || r >= s.Dim.Y {
 		return nil, false
 	}
-	row := make([]T, s.Dim.X)
+	row := make([]float64, s.Dim.X)
 	pos := NewVec2(0, r)
 	for i := range s.Dim.X {
 		row[i] = s.Values.Get(pos)
@@ -144,11 +198,11 @@ func (s *SparseMatrix[T]) GetRow(r int) ([]T, bool) {
 }
 
 // Returns a list of the values in the given column
-func (s *SparseMatrix[T]) GetCol(c int) ([]T, bool) {
+func (s *SparseMatrix) GetCol(c int) ([]float64, bool) {
 	if c < 0 || c >= s.Dim.X {
 		return nil, false
 	}
-	col := make([]T, s.Dim.Y)
+	col := make([]float64, s.Dim.Y)
 	pos := NewVec2(c, 0)
 	for i := range s.Dim.X {
 		col[i] = s.Values.Get(pos)
@@ -158,7 +212,7 @@ func (s *SparseMatrix[T]) GetCol(c int) ([]T, bool) {
 }
 
 // Append a row to the bottom of the matrix
-func (s *SparseMatrix[T]) PushRow(row []T) bool {
+func (s *SparseMatrix) PushRow(row []float64) bool {
 	if len(row) != s.Dim.X {
 		return false
 	}
@@ -175,7 +229,7 @@ func (s *SparseMatrix[T]) PushRow(row []T) bool {
 }
 
 // Remove the speciied row from the matrix if present
-func (s *SparseMatrix[T]) DeleteRow(r int) {
+func (s *SparseMatrix) DeleteRow(r int) {
 	if r < 0 || r >= s.Dim.Y {
 		return
 	}
@@ -186,7 +240,7 @@ func (s *SparseMatrix[T]) DeleteRow(r int) {
 		pos.X += 1
 	}
 	// Shift all lower values up by one row
-	var temp_val T
+	var temp_val float64
 	var pos2 Vec2
 	for row := r + 1; row < s.Dim.Y; row++ {
 		pos.Y = row
@@ -204,7 +258,7 @@ func (s *SparseMatrix[T]) DeleteRow(r int) {
 	s.Dim.Y -= 1
 }
 
-func (s *SparseMatrix[T]) SwapRows(i, j int) bool {
+func (s *SparseMatrix) SwapRows(i, j int) bool {
 	row_i, ok_i := s.GetRow(i)
 	if !ok_i {
 		return false
@@ -241,7 +295,7 @@ func (s *SparseMatrix[T]) SwapRows(i, j int) bool {
 	return true
 }
 
-func (s *SparseMatrix[T]) MulRow(r int, scalar T) bool {
+func (s *SparseMatrix) MulRow(r int, scalar float64) bool {
 	if r < 0 || r >= s.Dim.Y {
 		return false
 	}
@@ -249,7 +303,8 @@ func (s *SparseMatrix[T]) MulRow(r int, scalar T) bool {
 	for i := range s.Dim.X {
 		pos.X = i
 		if s.Values.ContainsKey(pos) {
-			s.Values.Insert(pos, s.Values.Get(pos)*scalar)
+			val := s.Values.Get(pos)
+			s.Values.Insert(pos, val*scalar)
 		}
 
 	}
@@ -257,7 +312,7 @@ func (s *SparseMatrix[T]) MulRow(r int, scalar T) bool {
 }
 
 // Add row src multiplied by a scalar to row dst
-func (s *SparseMatrix[T]) AddRowMul(dst, src int, scalar T) bool {
+func (s *SparseMatrix) AddRowMul(dst, src int, scalar float64) bool {
 	if dst < 0 || dst >= s.Dim.Y || src < 0 || src >= s.Dim.Y {
 		return false
 	}
@@ -277,7 +332,7 @@ func (s *SparseMatrix[T]) AddRowMul(dst, src int, scalar T) bool {
 }
 
 // Remove the speciied column from the matrix if present
-func (s *SparseMatrix[T]) DeleteCol(c int) {
+func (s *SparseMatrix) DeleteCol(c int) {
 	if c < 0 || c >= s.Dim.X {
 		return
 	}
@@ -288,7 +343,7 @@ func (s *SparseMatrix[T]) DeleteCol(c int) {
 		pos.Y += 1
 	}
 	// Shift all further right values left by one column
-	var temp_val T
+	var temp_val float64
 	var pos2 Vec2
 	for col := c + 1; col < s.Dim.X; col++ {
 		pos.X = col
@@ -306,14 +361,9 @@ func (s *SparseMatrix[T]) DeleteCol(c int) {
 	s.Dim.X -= 1
 }
 
-func display_val[T Number](val T, decimals int) string {
-	generic_type := reflect.TypeFor[T]()
-	if generic_type == reflect.TypeFor[float32]() || generic_type == reflect.TypeFor[float64]() {
-		format := fmt.Sprintf("%%.%df", decimals)
-		return fmt.Sprintf(format, val)
-	} else {
-		return fmt.Sprintf("%d", int(val))
-	}
+func display_val(val float64, decimals int) string {
+	format := fmt.Sprintf("%%.%df", decimals)
+	return fmt.Sprintf(format, val)
 }
 
 func pad_string(str string, pad_to_width int) string {
@@ -324,7 +374,7 @@ func pad_string(str string, pad_to_width int) string {
 	return result
 }
 
-func (s *SparseMatrix[T]) String() string {
+func (s *SparseMatrix) String() string {
 	var sb strings.Builder
 	decimals := 2
 	val_strings := make(map[Vec2]string)
@@ -350,9 +400,4 @@ func (s *SparseMatrix[T]) String() string {
 		sb.WriteString("\n")
 	}
 	return sb.String()
-}
-
-// Return the value 1 in type T
-func (s SparseMatrix[T]) One() T {
-	return T(1)
 }

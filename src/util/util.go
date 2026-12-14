@@ -31,6 +31,11 @@ func (dict DefaultDict[K, V]) Insert(key K, value V) {
 	dict.Map[key] = value
 }
 
+// Delete the given key from the DefaultDict
+func (dict DefaultDict[K, V]) Delete(key K) {
+	delete(dict.Map, key)
+}
+
 // Get a value from a DefaultDict corresponding to the key. If the key is
 // not present in the map, return the DefaultVal.
 func (dict DefaultDict[K, V]) Get(key K) V {
