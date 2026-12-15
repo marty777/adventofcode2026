@@ -1,6 +1,10 @@
 # adventofcode2026
 [Advent of Code 2026](https://adventofcode.com/2026) in Go
 
+![Complete!](img/complete.png)
+
+Hats off to [Eric Wastl](https://hachyderm.io/@ericwastl) for another excellent 12 days of puzzles! 
+
 ## Usage
 
 ```console
