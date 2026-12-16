@@ -74,6 +74,7 @@ func day10_heuristic(positions []util.Vec2, distances *util.DefaultDict[util.Vec
 	return max
 }
 
+// Find the shortest broadcast path that moves all robots to shelters using A*.
 func day10_part2(grid day10Grid) string {
 	dirs := strings.Split("URDL", "")
 	deltas := util.Adjacent4()
@@ -124,7 +125,9 @@ func day10_part2(grid day10Grid) string {
 		}
 	}
 
-	// A*
+	// A*, with the heuristic prioritizing states with the smallest maximum
+	// path distance between any robot and the nearest shelter, with ties
+	// settled by shortest overall broadcast path to reach the state.
 	start_state := day10Part2State{Robots: starts, Path: "", FScore: 0 + day10_heuristic(starts, &distances)}
 	temp_goal_state := day10Part2State{Robots: goals, Path: ""}
 	start_key := start_state.Key()
@@ -172,6 +175,8 @@ func day10_part2(grid day10Grid) string {
 	return ""
 }
 
+// Find the shortest paths for each robot to reach a shelter using Dijkstra's
+// algorithm, and return the path strings for each robot
 func day10_part1(grid day10Grid) []string {
 	dirs := strings.Split("URDL", "")
 	deltas := util.Adjacent4()

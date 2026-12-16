@@ -77,7 +77,7 @@ func (c day9InferenceCell) solved_int() (int, bool) {
 			impossible_count += 1
 		}
 	}
-	// Not bothering to check for inconsistancies between the possible and
+	// Not bothering to check for inconsistencies between the possible and
 	// impossible groups
 	if possible_count != 2 && impossible_count != 2 {
 		return DAY9_UNKNOWN, false

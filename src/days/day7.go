@@ -66,7 +66,6 @@ func day7_rule(line string, rules *[]day7Rule, rule_lookup *map[string][]int, al
 		ruleType = day7Between
 		node1 = words[len(words)-3]
 		node2 = words[len(words)-1]
-		// coord = util.NewVec2(ints[0], ints[1])
 	} else if strings.Contains(line, "from") {
 		ruleType = day7From
 		node1 = words[len(words)-1]

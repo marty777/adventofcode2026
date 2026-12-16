@@ -52,7 +52,7 @@ func day11Line(line string) day11Instruction {
 	return instruction
 }
 
-// Reverse the instruction regardless of the conditional
+// Apply the given instruction to val and return it
 func day11_apply_instruction(val int64, instructions *[]day11Instruction, step int) int64 {
 	inst := (*instructions)[step]
 	var acc = val
@@ -84,7 +84,7 @@ func day11_apply_instruction(val int64, instructions *[]day11Instruction, step i
 	return acc
 }
 
-// Reverse the instruction regardless of the conditional
+// Apply the inverse of the given instruction, ignoring the conditional
 func day11_reverse_instruction(val int64, instructions *[]day11Instruction, step int) int64 {
 	inst := (*instructions)[step]
 	var acc = int64(0)
@@ -114,7 +114,7 @@ func day11_reverse_instruction(val int64, instructions *[]day11Instruction, step
 }
 
 // The branches of the input instructions are too numerous to follow each
-// individual integer in a tree approach reversing the instructions. Track
+// individual integer in a tree approach that reverses the instructions. Track
 // ranges of possible values instead starting from the range [2026,2026]
 func day11_part2(instructions *[]day11Instruction) int64 {
 	ranges := make([][2]int64, 0)
@@ -189,6 +189,7 @@ func day11_part2(instructions *[]day11Instruction) int64 {
 			}
 		}
 	}
+	// Return the sum of the numbres of elements in each range
 	var part2_sum = int64(0)
 	for i := range ranges {
 		part2_sum += ranges[i][1] - ranges[i][0] + 1
